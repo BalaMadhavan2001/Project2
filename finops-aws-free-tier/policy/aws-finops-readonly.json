@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowFreeTierRead",
+      "Effect": "Allow",
+      "Action": [
+        "freetier:GetFreeTierUsage",
+        "freetier:GetAccountActivity",
+        "freetier:GetAccountPlanState",
+        "freetier:ListAccountActivities"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowCostExplorerRead",
+      "Effect": "Allow",
+      "Action": [
+        "ce:GetCostAndUsage",
+        "ce:GetDimensionValues",
+        "ce:GetCostForecast"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowBudgetsRead",
+      "Effect": "Allow",
+      "Action": [
+        "budgets:ViewBudget",
+        "budgets:Describe*",
+        "budgets:List*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

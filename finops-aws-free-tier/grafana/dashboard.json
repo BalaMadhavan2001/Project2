@@ -1,0 +1,71 @@
+{
+  "title": "AWS Free Tier \u2013 FinOps Dashboard",
+  "tags": [
+    "finops",
+    "aws",
+    "free-tier"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30m",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "% Free Tier Used (MTD)",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "SQLite"
+          },
+          "queryText": "SELECT ts as time, service, pct_mtd as value FROM free_tier_usage WHERE $__timeFilter(ts);"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "table",
+      "title": "At-Risk & Breached (latest)",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "SQLite"
+          },
+          "queryText": "SELECT f.service, f.usage_type, f.unit, round(f.pct_mtd,1) as pct_mtd, round(f.pct_forecast,1) as pct_forecast, f.limit_value, f.actual_mtd, f.forecast_m, f.status\nFROM free_tier_usage f\nJOIN (SELECT service, usage_type, max(ts) AS ts FROM free_tier_usage GROUP BY service, usage_type) latest\n  ON latest.service=f.service AND latest.usage_type=f.usage_type AND latest.ts=f.ts\nWHERE f.status IN ('AT_RISK','BREACHED')\nORDER BY case f.status when 'BREACHED' then 1 when 'AT_RISK' then 2 else 3 end, f.pct_forecast DESC;\n"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Daily Spend by Service (USD)",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "SQLite"
+          },
+          "queryText": "SELECT date as time, service, unblended_cost as value FROM costs_daily WHERE $__timeFilter(date);"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      }
+    }
+  ]
+}
